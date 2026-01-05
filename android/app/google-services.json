@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "168419318164",
+    "project_id": "agrotrade-6bccb",
+    "storage_bucket": "agrotrade-6bccb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:168419318164:android:045062c8afd24bebbfd781",
+        "android_client_info": {
+          "package_name": "com.example.agrotrade"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfP-gc6-hWDWvVGWJggJtfMJAGGZtq-cs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:168419318164:android:9b4ece301759f191bfd781",
+        "android_client_info": {
+          "package_name": "com.example.agrotrade_new"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfP-gc6-hWDWvVGWJggJtfMJAGGZtq-cs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
