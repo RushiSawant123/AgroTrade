@@ -13,7 +13,7 @@ class MyFarmsScreen extends StatefulWidget {
 }
 
 class _MyFarmsScreenState extends State<MyFarmsScreen> {
-  final supabase = Supabase.instance.client;
+  final SupabaseClient supabase = Supabase.instance.client;
 
   bool loading = true;
   List<Map<String, dynamic>> farms = [];
@@ -27,20 +27,20 @@ class _MyFarmsScreenState extends State<MyFarmsScreen> {
     _fetchFarms();
   }
 
-  // ---------------- FETCH FARMS ----------------
+  // ================= FETCH FARMS =================
   Future<void> _fetchFarms() async {
+    if (!mounted) return;
+
     setState(() => loading = true);
 
     try {
       final user = FirebaseAuth.instance.currentUser;
-
       if (user == null) {
         _showSnack("User not logged in");
         setState(() => loading = false);
         return;
       }
 
-      // 🔍 Get farmer safely
       final farmer = await supabase
           .from('farmers')
           .select('id')
@@ -53,9 +53,8 @@ class _MyFarmsScreenState extends State<MyFarmsScreen> {
         return;
       }
 
-      farmerId = farmer['id'];
+      farmerId = farmer['id'] as String;
 
-      // 🔍 Fetch farms
       final data = await supabase
           .from('farmer_addresses')
           .select()
@@ -63,44 +62,67 @@ class _MyFarmsScreenState extends State<MyFarmsScreen> {
           .order('is_default', ascending: false)
           .order('created_at');
 
+      if (!mounted) return;
+
       setState(() {
         farms = List<Map<String, dynamic>>.from(data);
         loading = false;
       });
     } catch (e) {
       debugPrint("FETCH FARMS ERROR: $e");
-      _showSnack("Failed to load farms");
-      setState(() => loading = false);
+      if (mounted) {
+        _showSnack("Failed to load farms");
+        setState(() => loading = false);
+      }
     }
   }
 
-  // ---------------- DELETE FARM ----------------
+  // ================= DELETE FARM =================
   Future<void> _deleteFarm(String farmId) async {
     if (farms.length <= 1) {
       _showSnack("At least one farm is required");
       return;
     }
 
-    await supabase.from('farmer_addresses').delete().eq('id', farmId);
-    _fetchFarms();
+    try {
+      await supabase
+          .from('farmer_addresses')
+          .delete()
+          .eq('id', farmId);
+
+      // DB trigger will auto-switch default if needed
+      _fetchFarms();
+    } catch (e) {
+      debugPrint("DELETE FARM ERROR: $e");
+      _showSnack("Failed to delete farm");
+    }
   }
 
-  // ---------------- SET DEFAULT FARM ----------------
+  // ================= SET DEFAULT FARM =================
   Future<void> _setDefaultFarm(String farmId) async {
-    await supabase
-        .from('farmer_addresses')
-        .update({'is_default': false})
-        .eq('farmer_id', farmerId!);
+    if (farmerId == null) return;
 
-    await supabase
-        .from('farmer_addresses')
-        .update({'is_default': true})
-        .eq('id', farmId);
+    try {
+      // 1️⃣ Remove existing default
+      await supabase
+          .from('farmer_addresses')
+          .update({'is_default': false})
+          .eq('farmer_id', farmerId!);
 
-    _fetchFarms();
+      // 2️⃣ Set new default
+      await supabase
+          .from('farmer_addresses')
+          .update({'is_default': true})
+          .eq('id', farmId);
+
+      _fetchFarms();
+    } catch (e) {
+      debugPrint("SET DEFAULT ERROR: $e");
+      _showSnack("Failed to change default farm");
+    }
   }
 
-  // ---------------- ADD FARM ----------------
+  // ================= ADD FARM =================
   Future<void> _addFarm() async {
     if (farms.length >= maxFarms) {
       _showSnack("You can add maximum $maxFarms farms only");
@@ -112,9 +134,12 @@ class _MyFarmsScreenState extends State<MyFarmsScreen> {
       MaterialPageRoute(builder: (_) => const AddFarmAddressScreen()),
     );
 
-    if (added == true) _fetchFarms();
+    if (added == true) {
+      _fetchFarms();
+    }
   }
 
+  // ================= SNACK =================
   void _showSnack(String msg) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -122,7 +147,7 @@ class _MyFarmsScreenState extends State<MyFarmsScreen> {
     );
   }
 
-  // ---------------- UI ----------------
+  // ================= UI =================
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -148,14 +173,23 @@ class _MyFarmsScreenState extends State<MyFarmsScreen> {
                       child: ListTile(
                         title: Row(
                           children: [
-                            Expanded(child: Text(f['farm_address'])),
+                            Expanded(
+                              child: Text(
+                                f['farm_address'] ?? '',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                             if (isDefault)
-                              const Chip(
-                                label: Text(
-                                  "DEFAULT",
-                                  style: TextStyle(color: Colors.white),
+                              const Padding(
+                                padding: EdgeInsets.only(left: 8),
+                                child: Chip(
+                                  label: Text(
+                                    "DEFAULT",
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                  backgroundColor: Colors.green,
                                 ),
-                                backgroundColor: Colors.green,
                               ),
                           ],
                         ),
@@ -185,12 +219,16 @@ class _MyFarmsScreenState extends State<MyFarmsScreen> {
                                         EditFarmAddressScreen(farm: f),
                                   ),
                                 );
-                                if (updated == true) _fetchFarms();
+                                if (updated == true) {
+                                  _fetchFarms();
+                                }
                               },
                             ),
                             IconButton(
-                              icon:
-                                  const Icon(Icons.delete, color: Colors.red),
+                              icon: const Icon(
+                                Icons.delete,
+                                color: Colors.red,
+                              ),
                               onPressed: () => _deleteFarm(f['id']),
                             ),
                           ],

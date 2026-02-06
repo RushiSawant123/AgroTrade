@@ -1,0 +1,203 @@
+{
+  "@@locale": "mr",
+
+  "appTitle": "ॲग्रो ट्रेड",
+  "appTagline": "शेतकरी, खरेदीदार आणि मदतनीसांना जोडणारे व्यासपीठ",
+
+  "home": "मुख्यपृष्ठ",
+  "hello": "नमस्कार",
+  "recentOrders": "अलीकडील ऑर्डर्स",
+  "noRecentOrders": "अलीकडील लिस्टिंग आढळली नाही",
+
+  "profile": "प्रोफाइल",
+  "settings": "सेटिंग्स",
+  "changeLanguage": "भाषा बदला",
+  "editProfile": "प्रोफाइल माहिती संपादित करा",
+  "bankDetails": "बँक खाते माहिती",
+  "orders": "ऑर्डर्स",
+  "myFarms": "माझी शेतं / पत्ते व्यवस्थापन",
+  "myFavouriteWaste": "माझा आवडता कचरा",
+  "notifications": "सूचना",
+  "help": "मदत",
+  "logout": "लॉगआउट",
+
+  "helperDashboard": "हेल्पर डॅशबोर्ड",
+  "registerFarmer": "शेतकरी नोंदणी",
+  "sessionExpired": "सत्र संपले आहे. कृपया पुन्हा लॉगिन करा.",
+  "failedToLoadHelper": "हेल्पर माहिती लोड करता आली नाही",
+  "noFarmersFound": "कोणतेही शेतकरी आढळले नाहीत",
+  "searchByNameOrPhone": "नाव किंवा मोबाईल नंबरने शोधा",
+  "selectTaluka": "तालुका निवडा",
+  "allTalukas": "सर्व तालुके",
+  "phone": "फोन",
+  "notAvailable": "उपलब्ध नाही",
+  "taluka": "तालुका",
+
+  "addListing": "लिस्टिंग जोडा",
+  "viewListings": "लिस्टिंग पहा",
+  "listingAddedSuccess": "लिस्टिंग यशस्वीरीत्या जोडली",
+
+  "addCrop": "पीक जोडा",
+  "farm": "शेती",
+  "wasteType": "कचरा प्रकार",
+  "wasteSource": "कचरा स्रोत",
+  "wasteItem": "कचरा घटक",
+  "weight": "वजन",
+  "unit": "एकक",
+  "priceLabel": "किंमत (₹)",
+  "pickImage": "प्रतिमा निवडा",
+  "createListing": "लिस्टिंग तयार करा",
+  "required": "आवश्यक",
+  "selectAllFields": "कृपया सर्व माहिती निवडा",
+  "createListingFailed": "लिस्टिंग तयार करण्यात अयशस्वी",
+  "invalidNumber": "कृपया वैध संख्या प्रविष्ट करा",
+
+  "myListings": "माझ्या लिस्टिंग्स",
+  "noListingsFound": "कोणतीही लिस्टिंग आढळली नाही",
+  "deleteListing": "लिस्टिंग हटवा",
+  "deleteListingConfirm": "तुम्हाला ही लिस्टिंग हटवायची आहे का?",
+  "cancel": "रद्द करा",
+  "delete": "हटवा",
+  "edit": "संपादन",
+  "type": "प्रकार",
+  "source": "स्रोत",
+  "quantity": "प्रमाण",
+  "price": "किंमत",
+
+"minWeightError": "किमान प्रमाण {minKg} किलो असावे",
+"@minWeightError": {
+  "placeholders": {
+    "minKg": { "type": "Object" }
+  }
+}
+,
+  "pricePerKgLabel": "किंमत (₹ / किलो)",
+  "priceAutoCalculated": "किंमत आपोआप मोजली जाते",
+  "invalidPrice": "किंमत 0 पेक्षा जास्त असावी",
+
+  "buyerRequirements": "खरेदीदार आवश्यकता",
+  "noBuyerRequirements": "कोणतीही खरेदीदार आवश्यकता आढळली नाही",
+  "buyer": "खरेदीदार",
+  "individual": "वैयक्तिक",
+  "requirement": "आवश्यकता",
+  "quantityShort": "प्रमाण",
+  "postedOn": "पोस्ट केले",
+
+  "editDob": "जन्मतारीख संपादित करा",
+  "day": "दिवस",
+  "month": "महिना",
+  "year": "वर्ष",
+  "saveDob": "जन्मतारीख जतन करा",
+  "selectCompleteDob": "कृपया संपूर्ण जन्मतारीख निवडा",
+  "ageRangeError": "वय १८ ते ७५ वर्षांच्या दरम्यान असावे",
+
+  "farmerRegistration": "शेतकरी नोंदणी",
+  "basicDetails": "मूलभूत माहिती",
+  "firstName": "पहिले नाव",
+  "lastName": "आडनाव",
+  "firstNameRequired": "पहिले नाव आवश्यक आहे",
+  "lastNameRequired": "आडनाव आवश्यक आहे",
+  "minTwoChars": "किमान २ अक्षरे आवश्यक",
+  "onlyAlphabets": "फक्त अक्षरे वापरा",
+  "dateOfBirth": "जन्मतारीख",
+  "completeAllFields": "कृपया सर्व माहिती भरा",
+  "next": "पुढे",
+
+  "register": "नोंदणी करा",
+  "login": "आधीपासून वापरकर्ता? लॉगिन करा",
+  "selectLanguage": "भाषा",
+
+  "selectRoleTitle": "आपली भूमिका निवडा",
+  "whoAreYou": "आपण कोण आहात?",
+  "chooseRoleSubtitle": "आपल्याला योग्य अशी भूमिका निवडा",
+
+  "farmer": "शेतकरी",
+  "farmerSubtitle": "पिके व शेती कचरा विक्री",
+
+  "buyer": "खरेदीदार",
+  "buyerSubtitle": "थेट शेतकऱ्यांकडून खरेदी",
+
+  "helper": "मदतनीस",
+  "helperSubtitle": "शेतकरी व खरेदीदारांना मदत करा",
+
+  "alreadyUserLogin": "आधीपासून वापरकर्ता? लॉगिन करा",
+
+  "roleComingSoon": "{role} भूमिका लवकरच येत आहे",
+  "@roleComingSoon": {
+    "placeholders": {
+      "role": { "type": "String" }
+    }
+  },
+
+  "farmAddressTitle": "शेतीचा पत्ता",
+  "farmFullAddress": "शेतीचा संपूर्ण पत्ता",
+  "addressRequired": "पत्ता आवश्यक आहे",
+  "pincode": "पिनकोड",
+  "pincodeRequired": "पिनकोड आवश्यक आहे",
+  "invalidPincode": "वैध ६ अंकी पिनकोड टाका",
+  "selectState": "राज्य निवडा",
+  "selectDistrict": "जिल्हा निवडा",
+  "loadingStates": "राज्ये लोड होत आहेत...",
+  "loadingDistricts": "जिल्हे लोड होत आहेत...",
+  "loadingTalukas": "तालुके लोड होत आहेत...",
+
+  "continueButton": "पुढे जा",
+  "@continueButton": {},
+
+  "buyerDetailsTitle": "खरेदीदार तपशील",
+  "buyerType": "खरेदीदार प्रकार",
+  "companyDetails": "कंपनी माहिती",
+  "companyName": "कंपनीचे नाव",
+  "gstinNumber": "GSTIN क्रमांक",
+  "companyAddress": "कंपनीचा पत्ता",
+  "companyPincode": "कंपनीचा पिनकोड",
+  "invalidPincodeGeneric": "अवैध पिनकोड",
+  "selectBuyerType": "खरेदीदार प्रकार निवडा",
+  "company": "कंपनी",
+  "startup": "स्टार्टअप",
+  "gstin": "GSTIN क्रमांक",
+  "gstinRequired": "GSTIN आवश्यक आहे",
+  "invalidGstin": "अवैध GSTIN",
+
+  "deliveryAddress": "वितरण पत्ता",
+  "city": "शहर",
+  "failedToLoadStates": "राज्ये लोड करण्यात अयशस्वी",
+
+  "helperDetails": "मदतनीस माहिती",
+  "@helperDetails": {},
+
+  "helperAddress": "मदतनीस पत्ता",
+  "fullAddress": "संपूर्ण पत्ता",
+
+  "otpFailed": "ओटीपी पडताळणी अयशस्वी",
+"phoneAuthFailed": "फोन पडताळणी अयशस्वी",
+"registrationFailed": "नोंदणी अयशस्वी"
+
+  
+  ,
+
+  "otpSubtitleSend": "आम्ही तुम्हाला एक वेळचा पासवर्ड पाठवू",
+  "otpSubtitleVerify": "तुमच्या मोबाईलवर आलेला ६ अंकी कोड टाका",
+
+  "phoneHint": "मोबाईल नंबर टाका",
+  "otpHint": "ओटीपी टाका",
+
+  "continue": "पुढे जा",
+
+  "invalidPhone": "कृपया वैध मोबाईल नंबर टाका",
+  "invalidOtp": "कृपया वैध ६ अंकी ओटीपी टाका",
+
+  "otpFailed": "ओटीपी पडताळणी अयशस्वी झाली. कृपया पुन्हा प्रयत्न करा.",
+  "phoneAuthFailed": "फोन पडताळणी अयशस्वी झाली",
+
+  "registrationFailed": "नोंदणी अयशस्वी झाली. कृपया पुन्हा प्रयत्न करा",
+
+  "otpVerificationTitle": "ओटीपी पडताळणी",
+  "verificationCodeTitle": "पडताळणी कोड",
+
+  "otpSubtitleSend": "आम्ही तुम्हाला एक वेळचा पासवर्ड पाठवू",
+  "otpSubtitleVerify": "तुमच्या मोबाईलवर आलेला ६ अंकी कोड टाका",
+
+  "phoneHint": "मोबाईल नंबर टाका",
+  "otpHint": "ओटीपी टाका"
+}

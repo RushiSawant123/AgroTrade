@@ -209,7 +209,7 @@ class _AddFarmAddressScreenState extends State<AddFarmAddressScreen> {
 
               // STATE
               DropdownButtonFormField<int>(
-                value: stateId,
+                initialValue: stateId,
                 hint: loadingStates
                     ? const Text("Loading states...")
                     : const Text("Select State"),
@@ -233,7 +233,7 @@ class _AddFarmAddressScreenState extends State<AddFarmAddressScreen> {
 
               // DISTRICT
               DropdownButtonFormField<int>(
-                value: districtId,
+                initialValue: districtId,
                 hint: loadingDistricts
                     ? const Text("Loading districts...")
                     : const Text("Select District"),
@@ -257,7 +257,7 @@ class _AddFarmAddressScreenState extends State<AddFarmAddressScreen> {
 
               // TALUKA
               DropdownButtonFormField<int>(
-                value: talukaId,
+                initialValue: talukaId,
                 hint: loadingTalukas
                     ? const Text("Loading talukas...")
                     : const Text("Select Taluka"),

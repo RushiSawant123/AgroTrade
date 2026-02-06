@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../localization/app_language.dart';
+import 'package:agrotrade_new/screens/helper/register/helper_basic_details_screen.dart';
+import 'buyer/new user/buyer_basic_details_screen.dart';
 import 'farmer/farmer_basic_details_screen.dart';
 import 'auth/phone_otp_screen.dart';
 
-class RoleSelectionScreen extends StatelessWidget {
+class RoleSelectionScreen extends StatefulWidget {
   const RoleSelectionScreen({super.key});
 
+  @override
+  State<RoleSelectionScreen> createState() => _RoleSelectionScreenState();
+}
+
+class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // ✅ Load cached language
+    AppLanguage.loadLanguage();
+  }
+
+  // ---------------- ROLE SELECTION ----------------
   void _onRoleSelected(BuildContext context, String role) {
     if (role == "farmer") {
       Navigator.push(
@@ -16,18 +34,46 @@ class RoleSelectionScreen extends StatelessWidget {
       return;
     }
 
+    if (role == "buyer") {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const BuyerBasicDetailsScreen(),
+        ),
+      );
+      return;
+    }
+
+    if (role == "helper") {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const HelperBasicDetailsScreen(),
+        ),
+      );
+      return;
+    }
+
+    final t = AppLocalizations.of(context)!;
+
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("$role role coming soon")),
+      SnackBar(
+        content: Text(
+          t.roleComingSoon(role), // ✅ positional (manual localization)
+        ),
+      ),
     );
   }
 
+  // ---------------- LOGIN ----------------
   void _onLoginTap(BuildContext context) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => const PhoneOtpScreen(
           farmerData: {},
-          isLogin: true, // ✅ EXPLICIT LOGIN MODE
+          isLogin: true,
+          role: 'farmer',
         ),
       ),
     );
@@ -35,69 +81,129 @@ class RoleSelectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Select Your Role"),
-        centerTitle: true,
+    return ValueListenableBuilder<Locale>(
+      valueListenable: AppLanguage.localeNotifier,
+      builder: (context, locale, _) {
+        return Localizations.override(
+          context: context,
+          locale: locale,
+          child: Builder(
+            builder: (context) {
+              final t = AppLocalizations.of(context)!;
+
+              return Scaffold(
+                appBar: AppBar(
+                  title: Text(t.selectRoleTitle),
+                  centerTitle: true,
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.language),
+                      onPressed: _showLanguageSheet,
+                    ),
+                  ],
+                ),
+                body: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 12),
+
+                      Text(
+                        t.whoAreYou,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 6),
+
+                      Text(
+                        t.chooseRoleSubtitle,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.grey),
+                      ),
+
+                      const SizedBox(height: 28),
+
+                      // ================= FARMER =================
+                      RoleCard(
+                        icon: Icons.agriculture,
+                        title: t.farmer,
+                        subtitle: t.farmerSubtitle,
+                        color: Colors.green,
+                        onTap: () => _onRoleSelected(context, "farmer"),
+                      ),
+
+                      // ================= BUYER =================
+                      RoleCard(
+                        icon: Icons.shopping_cart,
+                        title: t.buyer,
+                        subtitle: t.buyerSubtitle,
+                        color: Colors.blue,
+                        onTap: () => _onRoleSelected(context, "buyer"),
+                      ),
+
+                      // ================= HELPER =================
+                      RoleCard(
+                        icon: Icons.support_agent,
+                        title: t.helper,
+                        subtitle: t.helperSubtitle,
+                        color: Colors.orange,
+                        onTap: () => _onRoleSelected(context, "helper"),
+                      ),
+
+                      const Spacer(),
+
+                      TextButton(
+                        onPressed: () => _onLoginTap(context),
+                        child: Text(t.alreadyUserLogin),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  // ---------------- LANGUAGE SWITCH ----------------
+  void _showLanguageSheet() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 8),
-            const Text(
-              "Who are you?",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              "Choose the role that best describes you",
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 24),
-
-            RoleCard(
-              icon: Icons.agriculture,
-              title: "Farmer",
-              subtitle: "Sell crops & agricultural waste",
-              color: Colors.green,
-              onTap: () => _onRoleSelected(context, "farmer"),
-            ),
-
-            RoleCard(
-              icon: Icons.shopping_cart,
-              title: "Buyer",
-              subtitle: "Buy directly from farmers",
-              color: Colors.blue,
-              onTap: () => _onRoleSelected(context, "buyer"),
-            ),
-
-            RoleCard(
-              icon: Icons.support_agent,
-              title: "Helper",
-              subtitle: "Assist farmers and buyers",
-              color: Colors.orange,
-              onTap: () => _onRoleSelected(context, "helper"),
-            ),
-
-            const Spacer(),
-
-            TextButton(
-              onPressed: () => _onLoginTap(context),
-              child: const Text("Already a user? Login"),
-            ),
-          ],
-        ),
+      builder: (_) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _languageTile('English', const Locale('en')),
+          _languageTile('मराठी', const Locale('mr')),
+        ],
       ),
     );
   }
+
+  Widget _languageTile(String label, Locale locale) {
+    return ListTile(
+      title: Text(label),
+      onTap: () async {
+        // ✅ Save + update globally
+        await AppLanguage.changeLanguage(locale);
+        Navigator.pop(context);
+      },
+    );
+  }
 }
+
+// =======================================================
+// ROLE CARD WIDGET
+// =======================================================
 
 class RoleCard extends StatelessWidget {
   final IconData icon;
@@ -132,8 +238,12 @@ class RoleCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 28,
-                backgroundColor: color.withOpacity(0.15),
-                child: Icon(icon, color: color, size: 30),
+                backgroundColor: color.withValues(alpha: 0.15),
+                child: Icon(
+                  icon,
+                  color: color,
+                  size: 30,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(

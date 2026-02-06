@@ -1,0 +1,183 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "AgroTrade",
+  "appTagline": "Connecting Farmers, Buyers & Helpers",
+
+  "home": "Home",
+  "hello": "Hello",
+  "recentOrders": "Recent Listings",
+  "noRecentOrders": "No recent listings found",
+
+  "profile": "Profile",
+  "settings": "Settings",
+  "changeLanguage": "Change Language",
+  "editProfile": "Edit Profile Information",
+  "bankDetails": "Bank Account Details",
+  "orders": "Orders",
+  "myFarms": "My Farms / Manage Addresses",
+  "myFavouriteWaste": "My Favourite Waste",
+  "notifications": "Notifications",
+  "help": "Help",
+  "logout": "Logout",
+
+  "helperDashboard": "Helper Dashboard",
+  "registerFarmer": "Register Farmer",
+  "sessionExpired": "Session expired. Please login again.",
+  "failedToLoadHelper": "Failed to load helper data",
+  "noFarmersFound": "No farmers found",
+  "searchByNameOrPhone": "Search by name or phone",
+  "selectTaluka": "Select Taluka",
+  "allTalukas": "All Talukas",
+  "phone": "Phone",
+  "notAvailable": "N/A",
+  "taluka": "Taluka",
+
+  "addListing": "Add Listing",
+  "viewListings": "View Listings",
+  "listingAddedSuccess": "Listing added successfully",
+
+  "addCrop": "Add Crop",
+  "farm": "Farm",
+  "wasteType": "Waste Type",
+  "wasteSource": "Waste Source",
+  "wasteItem": "Waste Item",
+  "weight": "Weight",
+  "unit": "Unit",
+  "priceLabel": "Price (₹)",
+  "pickImage": "Pick Image",
+  "createListing": "Create Listing",
+  "required": "Required",
+  "selectAllFields": "Please select all fields",
+  "createListingFailed": "Create listing failed",
+  "invalidNumber": "Please enter a valid number",
+
+  "myListings": "My Listings",
+  "noListingsFound": "No listings found",
+  "deleteListing": "Delete Listing",
+  "deleteListingConfirm": "Are you sure you want to delete this listing?",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "type": "Type",
+  "source": "Source",
+  "quantity": "Quantity",
+  "price": "Price",
+
+ "minWeightError": "Minimum quantity is {minKg} kg",
+"@minWeightError": {
+  "placeholders": {
+    "minKg": { "type": "Object" }
+  }
+},
+
+  "pricePerKgLabel": "Price (₹ / kg)",
+  "priceAutoCalculated": "Price is calculated automatically",
+  "invalidPrice": "Price must be greater than 0",
+
+  "buyerRequirements": "Buyer Requirements",
+  "noBuyerRequirements": "No buyer requirements found",
+  "buyer": "Buyer",
+  "individual": "Individual",
+  "requirement": "Requirement",
+  "quantityShort": "Qty",
+  "postedOn": "Posted on",
+
+  "editDob": "Edit Date of Birth",
+  "day": "Day",
+  "month": "Month",
+  "year": "Year",
+  "saveDob": "Save DOB",
+  "selectCompleteDob": "Select complete DOB",
+  "ageRangeError": "Age must be between 18 and 75 years",
+
+  "farmerRegistration": "Farmer Registration",
+  "basicDetails": "Basic Details",
+  "firstName": "First Name",
+  "lastName": "Last Name",
+  "firstNameRequired": "First name is required",
+  "lastNameRequired": "Last name is required",
+  "minTwoChars": "Minimum 2 characters required",
+  "onlyAlphabets": "Only alphabets allowed",
+  "dateOfBirth": "Date of Birth",
+  "completeAllFields": "Please complete all fields",
+  "next": "Next",
+
+  "register": "Register",
+  "login": "Already a user? Login",
+  "selectLanguage": "Language",
+
+  "selectRoleTitle": "Select Your Role",
+  "whoAreYou": "Who are you?",
+  "chooseRoleSubtitle": "Choose the role that best describes you",
+
+  "farmer": "Farmer",
+  "farmerSubtitle": "Sell crops & agricultural waste",
+
+  "buyerSubtitle": "Buy directly from farmers",
+
+  "helper": "Helper",
+  "helperSubtitle": "Assist farmers and buyers",
+
+  "alreadyUserLogin": "Already a user? Login",
+
+  "roleComingSoon": "{role} role coming soon",
+  "@roleComingSoon": {
+    "placeholders": {
+      "role": { "type": "String" }
+    }
+  },
+
+  "farmAddressTitle": "Farm Address",
+  "farmFullAddress": "Farm Full Address",
+  "addressRequired": "Address required",
+  "pincode": "Pincode",
+  "pincodeRequired": "Pincode required",
+  "invalidPincode": "Enter valid 6-digit pincode",
+  "selectState": "Select State",
+  "selectDistrict": "Select District",
+  "loadingStates": "Loading states...",
+  "loadingDistricts": "Loading districts...",
+  "loadingTalukas": "Loading talukas...",
+
+  "continueButton": "Continue",
+  "@continueButton": {},
+
+  "buyerDetailsTitle": "Buyer Details",
+  "buyerType": "Buyer Type",
+  "companyDetails": "Company Details",
+  "companyName": "Company Name",
+  "gstinNumber": "GSTIN Number",
+  "companyAddress": "Company Address",
+  "companyPincode": "Company Pincode",
+  "invalidPincodeGeneric": "Invalid pincode",
+  "selectBuyerType": "Select buyer type",
+  "company": "Company",
+  "startup": "Startup",
+  "gstin": "GSTIN Number",
+  "gstinRequired": "GSTIN is required",
+  "invalidGstin": "Invalid GSTIN",
+
+  "deliveryAddress": "Delivery Address",
+  "city": "City",
+  "failedToLoadStates": "Failed to load states",
+
+  "helperDetails": "Helper Details",
+  "@helperDetails": {},
+
+  "helperAddress": "Helper Address",
+  "fullAddress": "Full Address",
+
+  "otpFailed": "OTP verification failed",
+  "phoneAuthFailed": "Phone verification failed",
+  "registrationFailed": "Registration failed",
+
+  "otpVerificationTitle": "OTP Verification",
+  "verificationCodeTitle": "Verification Code",
+
+  "otpSubtitleSend": "We will send a one time password",
+  "otpSubtitleVerify": "Enter the 6-digit code sent to your phone",
+
+  "phoneHint": "Enter phone number",
+  "otpHint": "Enter OTP"
+}

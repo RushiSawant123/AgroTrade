@@ -4,15 +4,22 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../auth/auth_wrapper.dart';
+import '../../l10n/app_localizations.dart';
+import '../../localization/app_language.dart';
+import '../helper/register/Models/helper_registration_data.dart';
 
 class PhoneOtpScreen extends StatefulWidget {
-  final Map<String, dynamic> farmerData;
+  final Map<String, dynamic>? farmerData;
+  final HelperRegistrationData? helperData;
   final bool isLogin;
+  final String role;
 
   const PhoneOtpScreen({
     super.key,
-    required this.farmerData,
+    this.farmerData,
+    this.helperData,
     required this.isLogin,
+    required this.role,
   });
 
   @override
@@ -30,13 +37,12 @@ class _PhoneOtpScreenState extends State<PhoneOtpScreen> {
   bool _otpSent = false;
   bool _loading = false;
 
-  Timer? _timer;
-  int _seconds = 30;
+  // ================= SEND OTP =================
+  Future<void> _sendOtp(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
 
-  // ---------------- SEND OTP ----------------
-  Future<void> _sendOtp() async {
     if (_phoneController.text.trim().length != 10) {
-      _showSnack("Enter valid 10-digit phone number");
+      _showSnack(t.invalidNumber);
       return;
     }
 
@@ -44,89 +50,173 @@ class _PhoneOtpScreenState extends State<PhoneOtpScreen> {
 
     await _auth.verifyPhoneNumber(
       phoneNumber: "+91${_phoneController.text.trim()}",
-      verificationCompleted: (credential) async {
-        await _auth.signInWithCredential(credential);
+      timeout: const Duration(seconds: 60),
+      verificationCompleted: (cred) async {
+        await _auth.signInWithCredential(cred);
         await _onAuthSuccess();
       },
       verificationFailed: (e) {
+        if (!mounted) return;
         setState(() => _loading = false);
-        _showSnack(e.message ?? "OTP failed");
+        _showSnack(e.message ?? t.phoneAuthFailed);
       },
       codeSent: (id, _) {
+        if (!mounted) return;
         setState(() {
           _verificationId = id;
           _otpSent = true;
           _loading = false;
         });
-        _startTimer();
       },
       codeAutoRetrievalTimeout: (id) => _verificationId = id,
     );
   }
 
-  // ---------------- VERIFY OTP ----------------
-  Future<void> _verifyOtp() async {
+  // ================= VERIFY OTP =================
+  Future<void> _verifyOtp(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
+
     if (_otpController.text.trim().length != 6) {
-      _showSnack("Enter valid OTP");
+      _showSnack(t.invalidNumber);
       return;
     }
 
     setState(() => _loading = true);
 
-    final credential = PhoneAuthProvider.credential(
-      verificationId: _verificationId!,
-      smsCode: _otpController.text.trim(),
-    );
+    try {
+      final cred = PhoneAuthProvider.credential(
+        verificationId: _verificationId!,
+        smsCode: _otpController.text.trim(),
+      );
 
-    await _auth.signInWithCredential(credential);
-    await _onAuthSuccess();
+      await _auth.signInWithCredential(cred);
+      await _onAuthSuccess();
+    } catch (_) {
+      setState(() => _loading = false);
+      _showSnack(t.otpFailed);
+    }
   }
 
-  // ---------------- AUTH SUCCESS ----------------
+  // ================= AUTH SUCCESS =================
   Future<void> _onAuthSuccess() async {
-    final uid = _auth.currentUser!.uid;
     final phone = "+91${_phoneController.text.trim()}";
+    final t = AppLocalizations.of(context)!;
 
-    final existingFarmer = await supabase
+    if (widget.isLogin) {
+      _goToHome();
+      return;
+    }
+
+    try {
+      switch (widget.role) {
+        case 'farmer':
+          await _registerFarmer(phone);
+          break;
+        case 'buyer':
+          await _registerBuyer(phone);
+          break;
+        case 'helper':
+          await _registerHelper(phone);
+          break;
+      }
+      _goToHome();
+    } catch (_) {
+      _showSnack(t.registrationFailed);
+    }
+  }
+
+  // ================= REGISTRATIONS =================
+  Future<void> _registerFarmer(String phone) async {
+    final uid = _auth.currentUser!.uid;
+    final data = widget.farmerData!;
+    final exists = await supabase
         .from('farmers')
         .select('id')
         .eq('firebase_uid', uid)
         .maybeSingle();
+    if (exists != null) return;
 
-    String farmerId;
+    final farmer = await supabase.from('farmers').insert({
+      'firebase_uid': uid,
+      'first_name': data['firstName'],
+      'last_name': data['lastName'],
+      'dob': data['dob'],
+      'age': data['age'],
+      'phone': phone,
+      'role': 'farmer',
+    }).select().single();
 
-    if (existingFarmer == null) {
-      final farmer = await supabase.from('farmers').insert({
-        'firebase_uid': uid,
-        'first_name': widget.farmerData['firstName'],
-        'last_name': widget.farmerData['lastName'],
-        'phone': phone,
-        'role': 'farmer',
-      }).select().single();
-
-      farmerId = farmer['id'];
-    } else {
-      farmerId = existingFarmer['id'];
-    }
-
-    // SAVE FARM ADDRESS
     await supabase.from('farmer_addresses').insert({
-      'farmer_id': farmerId,
-      'farm_address': widget.farmerData['farm_address'],
-      'pincode': widget.farmerData['pincode'],
-
-      'state_id': widget.farmerData['state_id'],
-      'state_name': widget.farmerData['state_name'],
-
-      'district_id': widget.farmerData['district_id'],
-      'district_name': widget.farmerData['district_name'],
-
-      'taluka_id': widget.farmerData['taluka_id'],
-      'taluka_name': widget.farmerData['taluka_name'],
+      'farmer_id': farmer['id'],
+      'farm_address': data['farm_address'],
+      'state_id': data['state_id'],
+      'state_name': data['state_name'],
+      'district_id': data['district_id'],
+      'district_name': data['district_name'],
+      'taluka_id': data['taluka_id'],
+      'taluka_name': data['taluka_name'],
+      'pincode': data['pincode'],
+      'is_default': true,
     });
+  }
 
-    if (!mounted) return;
+  Future<void> _registerBuyer(String phone) async {
+    final uid = _auth.currentUser!.uid;
+    final data = widget.farmerData!;
+    final exists = await supabase
+        .from('buyers')
+        .select('id')
+        .eq('firebase_uid', uid)
+        .maybeSingle();
+    if (exists != null) return;
 
+    final buyer = await supabase.from('buyers').insert({
+      'firebase_uid': uid,
+      'role': 'buyer',
+      'first_name': data['first_name'],
+      'last_name': data['last_name'],
+      'dob': data['dob'],
+      'age': data['age'],
+      'buyer_type': data['buyer_type'],
+    }).select().single();
+
+    final address = data['delivery_address'];
+    await supabase.from('buyer_addresses').insert({
+      'buyer_id': buyer['id'],
+      'full_address': address['full_address'],
+      'state_id': address['state_id'],
+      'state_name': address['state_name'],
+      'city': address['city'],
+      'pincode': address['pincode'],
+      'is_default': true,
+    });
+  }
+
+  Future<void> _registerHelper(String phone) async {
+    final uid = _auth.currentUser!.uid;
+    final data = widget.helperData!;
+    final exists = await supabase
+        .from('helpers')
+        .select('id')
+        .eq('firebase_uid', uid)
+        .maybeSingle();
+    if (exists != null) return;
+
+    await supabase.from('helpers').insert({
+      'firebase_uid': uid,
+      'first_name': data.firstName,
+      'last_name': data.lastName,
+      'full_address': data.fullAddress,
+      'state_id': data.stateId,
+      'state_name': data.stateName,
+      'district_id': data.districtId,
+      'district_name': data.districtName,
+      'phone': phone,
+      'role': 'helper',
+    });
+  }
+
+  void _goToHome() {
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const AuthWrapper()),
@@ -134,74 +224,182 @@ class _PhoneOtpScreenState extends State<PhoneOtpScreen> {
     );
   }
 
-  // ---------------- TIMER ----------------
-  void _startTimer() {
-    _timer?.cancel();
-    _seconds = 30;
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_seconds == 0) timer.cancel();
-      setState(() => _seconds--);
-    });
+  void _showSnack(String msg) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  void _showSnack(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg)),
+  // ================= UI =================
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<Locale>(
+      valueListenable: AppLanguage.localeNotifier,
+      builder: (context, locale, _) {
+        final t = AppLocalizations.of(context)!;
+
+        return Localizations.override(
+          context: context,
+          locale: locale,
+          child: Scaffold(
+            backgroundColor: const Color(0xFFFDF1E6),
+            body: SafeArea(
+              child: Column(
+                children: [
+                  _topBar(),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: 16),
+                            Text(
+                              _otpSent
+                                  ? t.verificationCodeTitle
+                                  : t.otpVerificationTitle,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              _otpSent
+                                  ? t.otpSubtitleVerify
+                                  : t.otpSubtitleSend,
+                              textAlign: TextAlign.center,
+                              style:
+                                  TextStyle(color: Colors.grey.shade600),
+                            ),
+                            const SizedBox(height: 32),
+                            if (!_otpSent) _phoneInput(t),
+                            if (_otpSent) _otpInput(t),
+                            const SizedBox(height: 32),
+                            _primaryButton(context, t),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _phoneController.dispose();
-    _otpController.dispose();
-    super.dispose();
+  Widget _topBar() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Navigator.pop(context),
+          ),
+          TextButton(
+            onPressed: () {
+              AppLanguage.localeNotifier.value =
+                  AppLanguage.localeNotifier.value.languageCode == 'en'
+                      ? const Locale('mr')
+                      : const Locale('en');
+            },
+            child: const Text("EN | मराठी"),
+          ),
+        ],
+      ),
+    );
   }
 
-  // ---------------- UI ----------------
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Phone Verification")),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (!_otpSent) ...[
-              TextField(
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                maxLength: 10,
-                decoration: const InputDecoration(
-                  labelText: "Phone Number",
-                  prefixText: "+91 ",
-                ),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _loading ? null : _sendOtp,
-                child: _loading
-                    ? const CircularProgressIndicator()
-                    : const Text("Send OTP"),
-              ),
-            ],
-            if (_otpSent) ...[
-              TextField(
-                controller: _otpController,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                decoration: const InputDecoration(labelText: "OTP"),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _loading ? null : _verifyOtp,
-                child: _loading
-                    ? const CircularProgressIndicator()
-                    : const Text("Verify OTP"),
-              ),
-            ],
-          ],
+  Widget _phoneInput(AppLocalizations t) {
+    return TextField(
+      controller: _phoneController,
+      keyboardType: TextInputType.phone,
+      maxLength: 10,
+      decoration: InputDecoration(
+        counterText: "",
+        prefixText: "+91 ",
+        hintText: t.phoneHint,
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
+
+  Widget _otpInput(AppLocalizations t) {
+    return TextField(
+      controller: _otpController,
+      maxLength: 6,
+      keyboardType: TextInputType.number,
+      textAlign: TextAlign.center,
+      decoration: InputDecoration(
+        counterText: "",
+        hintText: t.otpHint,
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
+        ),
+      ),
+      style: const TextStyle(
+        letterSpacing: 12,
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+
+  Widget _primaryButton(BuildContext context, AppLocalizations t) {
+    return SizedBox(
+      height: 52,
+      child: ElevatedButton(
+        onPressed: _loading
+            ? null
+            : () => _otpSent
+                ? _verifyOtp(context)
+                : _sendOtp(context),
+        style: ElevatedButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
+          ),
+          padding: EdgeInsets.zero,
+        ),
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFFFF8A50), Color(0xFFFF6A3D)],
+            ),
+            borderRadius: BorderRadius.circular(26),
+          ),
+          child: Center(
+            child: _loading
+                ? const SizedBox(
+                    height: 22,
+                    width: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    t.continueButton,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+          ),
         ),
       ),
     );

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'buyer list/farmer_buyer_list_screen.dart';
 import 'farmer_home.dart';
-import 'My_crop_screen.dart';
+import 'crop/MyCropListingsScreen.dart';
+
 import 'farmer profile tab/farmer_profile.dart';
 
 class FarmerDashboard extends StatefulWidget {
@@ -21,10 +23,12 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
   @override
   void initState() {
     super.initState();
+
     _screens = [
-      FarmerHome(name: widget.name),
-      const MyCropScreen(),
-      const FarmerProfileScreen(),
+      FarmerHome(name: widget.name),      // 0️⃣ Home
+      const MyCropListingsScreen(),        // 1️⃣ Add Crop
+      const FarmerBuyerListScreen(),       // 2️⃣ Buyer  ✅ NEW
+      const FarmerProfileScreen(),         // 3️⃣ Profile
     ];
   }
 
@@ -42,6 +46,8 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
           setState(() => _currentIndex = index);
         },
         selectedItemColor: Colors.green,
+        type: BottomNavigationBarType.fixed, // ✅ IMPORTANT (4 tabs)
+
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home),
@@ -50,6 +56,10 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
           BottomNavigationBarItem(
             icon: Icon(Icons.add_circle_outline),
             label: "Add Crop",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.people_outline), // 👥 Buyer
+            label: "Demands",
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../localization/app_language.dart';
 import '../auth/phone_otp_screen.dart';
 
 class FarmerFarmAddressScreen extends StatefulWidget {
@@ -22,7 +24,7 @@ class _FarmerFarmAddressScreenState extends State<FarmerFarmAddressScreen> {
   final _farmAddressController = TextEditingController();
   final _pincodeController = TextEditingController();
 
-  final supabase = Supabase.instance.client;
+  final SupabaseClient supabase = Supabase.instance.client;
 
   List<Map<String, dynamic>> states = [];
   List<Map<String, dynamic>> districts = [];
@@ -47,12 +49,14 @@ class _FarmerFarmAddressScreenState extends State<FarmerFarmAddressScreen> {
     _fetchStates();
   }
 
-  // ---------------- FETCH STATES ----------------
+  // ================= FETCH STATES =================
   Future<void> _fetchStates() async {
     final res = await supabase
         .from('states')
         .select('state_id, state_name')
         .order('state_name');
+
+    if (!mounted) return;
 
     setState(() {
       states = List<Map<String, dynamic>>.from(res);
@@ -60,7 +64,7 @@ class _FarmerFarmAddressScreenState extends State<FarmerFarmAddressScreen> {
     });
   }
 
-  // ---------------- FETCH DISTRICTS ----------------
+  // ================= FETCH DISTRICTS =================
   Future<void> _fetchDistricts(int stateId) async {
     setState(() {
       loadingDistricts = true;
@@ -76,13 +80,15 @@ class _FarmerFarmAddressScreenState extends State<FarmerFarmAddressScreen> {
         .eq('state_id', stateId)
         .order('district_name');
 
+    if (!mounted) return;
+
     setState(() {
       districts = List<Map<String, dynamic>>.from(res);
       loadingDistricts = false;
     });
   }
 
-  // ---------------- FETCH TALUKAS ----------------
+  // ================= FETCH TALUKAS =================
   Future<void> _fetchTalukas(int districtId) async {
     setState(() {
       loadingTalukas = true;
@@ -96,40 +102,36 @@ class _FarmerFarmAddressScreenState extends State<FarmerFarmAddressScreen> {
         .eq('district_id', districtId)
         .order('taluka_name');
 
+    if (!mounted) return;
+
     setState(() {
       talukas = List<Map<String, dynamic>>.from(res);
       loadingTalukas = false;
     });
   }
 
-  // ---------------- SUBMIT ----------------
-  void _onContinue() {
+  // ================= SUBMIT =================
+  void _onContinue(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
     if (!_formKey.currentState!.validate() ||
         selectedStateId == null ||
         selectedDistrictId == null ||
         selectedTalukaId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please complete all fields")),
+        SnackBar(content: Text(t.selectAllFields)),
       );
       return;
     }
 
     final farmerData = {
       ...widget.farmerBasicData,
-
-      // ADDRESS
       'farm_address': _farmAddressController.text.trim(),
       'pincode': _pincodeController.text.trim(),
-
-      // STATE
       'state_id': selectedStateId,
       'state_name': selectedStateName,
-
-      // DISTRICT
       'district_id': selectedDistrictId,
       'district_name': selectedDistrictName,
-
-      // TALUKA
       'taluka_id': selectedTalukaId,
       'taluka_name': selectedTalukaName,
     };
@@ -140,7 +142,37 @@ class _FarmerFarmAddressScreenState extends State<FarmerFarmAddressScreen> {
         builder: (_) => PhoneOtpScreen(
           farmerData: farmerData,
           isLogin: false,
+          role: 'farmer',
         ),
+      ),
+    );
+  }
+
+  // ================= LANGUAGE SWITCH =================
+  void _showLanguageSheet() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            title: const Text('English'),
+            onTap: () {
+              AppLanguage.localeNotifier.value = const Locale('en');
+              Navigator.pop(context);
+            },
+          ),
+          ListTile(
+            title: const Text('मराठी'),
+            onTap: () {
+              AppLanguage.localeNotifier.value = const Locale('mr');
+              Navigator.pop(context);
+            },
+          ),
+        ],
       ),
     );
   }
@@ -152,130 +184,183 @@ class _FarmerFarmAddressScreenState extends State<FarmerFarmAddressScreen> {
     super.dispose();
   }
 
-  // ---------------- UI ----------------
+  // ================= UI =================
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Farm Address")),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-              // FARM ADDRESS
-              TextFormField(
-                controller: _farmAddressController,
-                maxLength: 200,
-                decoration: const InputDecoration(
-                  labelText: "Farm Full Address",
-                  border: OutlineInputBorder(),
+    return ValueListenableBuilder<Locale>(
+      valueListenable: AppLanguage.localeNotifier,
+      builder: (context, locale, _) {
+        return Localizations.override(
+          context: context,
+          locale: locale,
+          child: Builder(
+            builder: (context) {
+              final t = AppLocalizations.of(context)!;
+
+              return Scaffold(
+                appBar: AppBar(
+                  title: Text(t.farmAddressTitle),
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.language),
+                      onPressed: _showLanguageSheet,
+                    ),
+                  ],
                 ),
-                validator: (v) =>
-                    v == null || v.trim().isEmpty ? "Address required" : null,
-              ),
+                body: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Form(
+                    key: _formKey,
+                    child: ListView(
+                      children: [
+                        // FARM ADDRESS
+                        TextFormField(
+                          controller: _farmAddressController,
+                          maxLength: 200,
+                          decoration: InputDecoration(
+                            labelText: t.farmFullAddress,
+                            border: const OutlineInputBorder(),
+                          ),
+                          validator: (v) =>
+                              v == null || v.trim().isEmpty
+                                  ? t.addressRequired
+                                  : null,
+                        ),
 
-              const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-              // PINCODE
-              TextFormField(
-                controller: _pincodeController,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                decoration: const InputDecoration(
-                  labelText: "Pincode",
-                  border: OutlineInputBorder(),
+                        // PINCODE
+                        TextFormField(
+                          controller: _pincodeController,
+                          keyboardType: TextInputType.number,
+                          maxLength: 6,
+                          decoration: InputDecoration(
+                            labelText: t.pincode,
+                            border: const OutlineInputBorder(),
+                          ),
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) {
+                              return t.pincodeRequired;
+                            }
+                            if (!RegExp(r'^\d{6}$').hasMatch(v)) {
+                              return t.invalidPincode;
+                            }
+                            return null;
+                          },
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // STATE
+                        DropdownButtonFormField<int>(
+                          initialValue: selectedStateId,
+                          decoration: InputDecoration(
+                            labelText: t.selectState,
+                            border: const OutlineInputBorder(),
+                          ),
+                          items: states.map((s) {
+                            return DropdownMenuItem<int>(
+                              value: s['state_id'],
+                              child: Text(s['state_name']),
+                            );
+                          }).toList(),
+                          onChanged: loadingStates
+                              ? null
+                              : (v) {
+                                  final state = states.firstWhere(
+                                      (e) => e['state_id'] == v);
+
+                                  setState(() {
+                                    selectedStateId = v;
+                                    selectedStateName =
+                                        state['state_name'];
+                                  });
+
+                                  _fetchDistricts(v!);
+                                },
+                          validator: (v) =>
+                              v == null ? t.selectState : null,
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // DISTRICT
+                        DropdownButtonFormField<int>(
+                          initialValue: selectedDistrictId,
+                          decoration: InputDecoration(
+                            labelText: t.selectDistrict,
+                            border: const OutlineInputBorder(),
+                          ),
+                          items: districts.map((d) {
+                            return DropdownMenuItem<int>(
+                              value: d['district_id'],
+                              child: Text(d['district_name']),
+                            );
+                          }).toList(),
+                          onChanged: districts.isEmpty
+                              ? null
+                              : (v) {
+                                  final district = districts.firstWhere(
+                                      (e) => e['district_id'] == v);
+
+                                  setState(() {
+                                    selectedDistrictId = v;
+                                    selectedDistrictName =
+                                        district['district_name'];
+                                  });
+
+                                  _fetchTalukas(v!);
+                                },
+                          validator: (v) =>
+                              v == null ? t.selectDistrict : null,
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // TALUKA
+                        DropdownButtonFormField<int>(
+                          initialValue: selectedTalukaId,
+                          decoration: InputDecoration(
+                            labelText: t.selectTaluka,
+                            border: const OutlineInputBorder(),
+                          ),
+                          items: talukas.map((tItem) {
+                            return DropdownMenuItem<int>(
+                              value: tItem['taluka_id'],
+                              child: Text(tItem['taluka_name']),
+                            );
+                          }).toList(),
+                          onChanged: talukas.isEmpty
+                              ? null
+                              : (v) {
+                                  final taluka = talukas.firstWhere(
+                                      (e) => e['taluka_id'] == v);
+
+                                  setState(() {
+                                    selectedTalukaId = v;
+                                    selectedTalukaName =
+                                        taluka['taluka_name'];
+                                  });
+                                },
+                          validator: (v) =>
+                              v == null ? t.selectTaluka : null,
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        ElevatedButton(
+                          onPressed: () => _onContinue(context),
+                          child: Text(t.continueButton),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) {
-                    return "Pincode required";
-                  }
-                  if (!RegExp(r'^\d{6}$').hasMatch(v)) {
-                    return "Enter valid 6-digit pincode";
-                  }
-                  return null;
-                },
-              ),
-
-              const SizedBox(height: 16),
-
-              // STATE
-              DropdownButtonFormField<int>(
-                value: selectedStateId,
-                hint: loadingStates
-                    ? const Text("Loading states...")
-                    : const Text("Select State"),
-                items: states.map((s) {
-                  return DropdownMenuItem<int>(
-                    value: s['state_id'],
-                    child: Text(s['state_name']),
-                    onTap: () => selectedStateName = s['state_name'],
-                  );
-                }).toList(),
-                onChanged: loadingStates
-                    ? null
-                    : (v) {
-                        setState(() => selectedStateId = v);
-                        _fetchDistricts(v!);
-                      },
-                validator: (v) => v == null ? "Select state" : null,
-              ),
-
-              const SizedBox(height: 16),
-
-              // DISTRICT
-              DropdownButtonFormField<int>(
-                value: selectedDistrictId,
-                hint: loadingDistricts
-                    ? const Text("Loading districts...")
-                    : const Text("Select District"),
-                items: districts.map((d) {
-                  return DropdownMenuItem<int>(
-                    value: d['district_id'],
-                    child: Text(d['district_name']),
-                    onTap: () =>
-                        selectedDistrictName = d['district_name'],
-                  );
-                }).toList(),
-                onChanged: districts.isEmpty
-                    ? null
-                    : (v) {
-                        setState(() => selectedDistrictId = v);
-                        _fetchTalukas(v!);
-                      },
-                validator: (v) => v == null ? "Select district" : null,
-              ),
-
-              const SizedBox(height: 16),
-
-              // TALUKA
-              DropdownButtonFormField<int>(
-                value: selectedTalukaId,
-                hint: loadingTalukas
-                    ? const Text("Loading talukas...")
-                    : const Text("Select Taluka"),
-                items: talukas.map((t) {
-                  return DropdownMenuItem<int>(
-                    value: t['taluka_id'],
-                    child: Text(t['taluka_name']),
-                    onTap: () => selectedTalukaName = t['taluka_name'],
-                  );
-                }).toList(),
-                onChanged:
-                    talukas.isEmpty ? null : (v) => selectedTalukaId = v,
-                validator: (v) => v == null ? "Select taluka" : null,
-              ),
-
-              const SizedBox(height: 24),
-
-              ElevatedButton(
-                onPressed: _onContinue,
-                child: const Text("Continue"),
-              ),
-            ],
+              );
+            },
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
